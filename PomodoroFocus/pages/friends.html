@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PomodoroFocus - Friends</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .friend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+            transition: all 0.25s ease;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .friend-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+        }
+        .friend-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-purple);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+            object-fit: cover;
+        }
+        .friend-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .friend-info {
+            flex: 1;
+            min-width: 120px;
+        }
+        .friend-name {
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+        .friend-name:hover {
+            color: var(--primary-purple);
+        }
+        .friend-username {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .friend-status {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .friend-status.pending { background: #fff1dc; color: #ffaa2c; }
+        .friend-status.accepted { background: #dcfae6; color: #25c960; }
+        .friend-status.sent { background: var(--primary-light); color: var(--primary-purple); }
+        .search-container {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            max-width: 500px;
+        }
+        .search-container input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease;
+            background: var(--bg-white);
+            color: var(--text-dark);
+        }
+        .search-container input:focus {
+            outline: none;
+            border-color: var(--primary-purple);
+        }
+        .search-container input::placeholder {
+            color: var(--text-muted);
+        }
+        .btn-sm {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+        .btn-sm-primary {
+            background: var(--primary-purple);
+            color: white;
+        }
+        .btn-sm-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 91, 255, 0.3);
+        }
+        .btn-sm-success {
+            background: #25c960;
+            color: white;
+        }
+        .btn-sm-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37,201,96,0.3);
+        }
+        .btn-sm-danger {
+            background: #ff4a4a;
+            color: white;
+        }
+        .btn-sm-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255,74,74,0.3);
+        }
+        .btn-sm-outline {
+            background: transparent;
+            color: var(--text-muted);
+            border: 2px solid var(--border-color);
+        }
+        .btn-sm-outline:hover {
+            border-color: var(--primary-purple);
+            color: var(--primary-purple);
+        }
+        .friend-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .friend-stats-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .friend-stat-compare {
+            background: var(--bg-app);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .friend-stat-compare .label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .friend-stat-compare .value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary-purple);
+        }
+        .friend-stats-mini {
+            display: flex;
+            gap: 12px;
+            margin-top: 4px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+        .friend-stats-mini span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .compare-badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+        .compare-badge.win { background: #dcfae6; color: #25c960; }
+        .compare-badge.lose { background: #ffe3e3; color: #ff4a4a; }
+        .compare-badge.tie { background: var(--primary-light); color: var(--primary-purple); }
+        
+        @media (max-width: 768px) {
+            .friend-stats-mini {
+                flex-direction: column;
+                gap: 2px;
+            }
+            .friend-stats-compare {
+                grid-template-columns: 1fr;
+            }
+            .friend-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .friend-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            .search-container {
+                flex-direction: column;
+                max-width: 100%;
+            }
+            .search-container button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        @media (max-width: 480px) {
+            .friend-stat-compare .value {
+                font-size: 1rem;
+            }
+            .btn-sm {
+                font-size: 0.75rem;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="../assets/logo/logo.png" alt="PomodoroFocus Logo" class="app-logo" onerror="this.src='https://via.placeholder.com/220x85/635bff/white?text=PomodoroFocus'">
+                <small class="logo-subtext">Smart Procrastination Management System</small>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="../index.html" class="nav-item">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="pomodoro.html" class="nav-item">
+                    <i class="fa-solid fa-clock"></i> Pomodoro
+                </a>
+                <a href="tasks.html" class="nav-item">
+                    <i class="fa-solid fa-list-check"></i> My Tasks
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fa-solid fa-square-poll-vertical"></i> Reports
+                </a>
+                <a href="reminders.html" class="nav-item">
+                    <i class="fa-solid fa-bell"></i> Reminders
+                </a>
+                <a href="friends.html" class="nav-item active">
+                    <i class="fa-solid fa-users"></i> Friends
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </a>
+                <a href="feedback.html" class="nav-item">
+                    <i class="fa-solid fa-comment"></i> Feedback
+                </a>
+                <a href="#" class="nav-item" onclick="handleLogout()">
+                    <i class="fa-solid fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+
+            <div class="user-profile" onclick="window.location.href='profile.html'">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info">
+                    <span class="user-name" id="userName">Aisya</span>
+                    <span class="user-role">Student</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="greeting-banner">
+                <h1>Friends 👥</h1>
+                <p>Connect with friends and stay motivated together</p>
+                <div class="datetime-display">
+                    <span id="currentDate"></span>
+                    <span id="currentTime"></span>
+                </div>
+            </header>
+
+            <!-- Search -->
+            <div class="task-actions">
+                <div class="search-container">
+                    <input type="text" id="searchUsers" placeholder="Search for friends by name or username...">
+                    <button id="searchBtn" class="primary-btn" style="padding: 12px 24px;">
+                        <i class="fa-solid fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Results -->
+            <div id="searchResults" class="tasks-panel" style="display: none;">
+                <h2>Search Results</h2>
+                <div id="searchResultsList"></div>
+            </div>
+
+            <!-- Friend Requests -->
+            <section class="tasks-panel">
+                <h2>Friend Requests <span id="requestCount" style="font-size: 0.8rem; color: var(--text-muted);"></span></h2>
+                <div id="friendRequestsList">
+                    <p class="empty-message">No pending friend requests</p>
+                </div>
+            </section>
+
+            <!-- Friends List -->
+            <section class="tasks-panel">
+                <h2>My Friends <span id="friendCount" style="font-size: 0.8rem; color: var(--text-muted);"></span></h2>
+                <div id="friendsList">
+                    <p class="empty-message">No friends yet. Search and add friends above!</p>
+                </div>
+            </section>
+
+            <!-- Friend Stats Modal -->
+            <div id="friendStatsModal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal" onclick="document.getElementById('friendStatsModal').classList.remove('show')">&times;</span>
+                    <h2 id="friendStatsName">Friend Stats</h2>
+                    <div id="friendStatsContent">
+                        <p>Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        var currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            currentUser = Storage.getCurrentUser();
+            renderFriends();
+            renderRequests();
+
+            // Search
+            document.getElementById('searchBtn').addEventListener('click', function() {
+                var query = document.getElementById('searchUsers').value.trim();
+                if (!query) {
+                    document.getElementById('searchResults').style.display = 'none';
+                    return;
+                }
+                searchUsers(query);
+            });
+
+            document.getElementById('searchUsers').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('searchBtn').click();
+                }
+            });
+
+            // Close modal on outside click
+            document.getElementById('friendStatsModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+
+        function searchUsers(query) {
+            var results = Storage.searchUsers(query);
+            var container = document.getElementById('searchResults');
+            var list = document.getElementById('searchResultsList');
+            
+            if (results.length === 0) {
+                container.style.display = 'block';
+                list.innerHTML = '<p class="empty-message">No users found</p>';
+                return;
+            }
+
+            container.style.display = 'block';
+            list.innerHTML = '';
+            
+            results.forEach(function(user) {
+                var div = document.createElement('div');
+                div.className = 'friend-item';
+                div.innerHTML = `
+                    <div style="display: flex; align-items: center; flex: 1;">
+                        <div class="friend-avatar">${user.fullName.charAt(0).toUpperCase()}</div>
+                        <div class="friend-info">
+                            <div class="friend-name">${user.fullName}</div>
+                            <div class="friend-username">@${user.username}</div>
+                            ${user.bio ? '<div style="font-size: 0.75rem; color: var(--text-muted);">' + user.bio + '</div>' : ''}
+                        </div>
+                    </div>
+                    <button class="btn-sm btn-sm-primary" onclick="sendFriendRequest('${user.id}')">
+                        <i class="fa-solid fa-user-plus"></i> Add Friend
+                    </button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function sendFriendRequest(targetId) {
+            var result = Storage.sendFriendRequest(targetId);
+            if (result.success) {
+                alert('Friend request sent!');
+                renderRequests();
+                document.getElementById('searchResults').style.display = 'none';
+                document.getElementById('searchUsers').value = '';
+            } else {
+                alert(result.error || 'Failed to send request');
+            }
+        }
+
+        function respondToRequest(requestId, response) {
+            var result = Storage.respondToFriendRequest(requestId, response);
+            if (result.success) {
+                renderRequests();
+                renderFriends();
+            } else {
+                alert(result.error || 'Failed to respond');
+            }
+        }
+
+        function cancelRequest(requestId) {
+            if (confirm('Cancel this friend request?')) {
+                Storage.cancelFriendRequest(requestId);
+                renderRequests();
+            }
+        }
+
+        function removeFriend(friendId) {
+            if (confirm('Remove this friend?')) {
+                Storage.removeFriend(friendId);
+                renderFriends();
+            }
+        }
+
+        function viewFriendStats(friendId) {
+            var modal = document.getElementById('friendStatsModal');
+            var content = document.getElementById('friendStatsContent');
+            var nameEl = document.getElementById('friendStatsName');
+
+            var allUsers = Storage.getUsers();
+            var friend = allUsers.find(u => u.id === friendId);
+            if (!friend) {
+                alert('Friend not found');
+                return;
+            }
+
+            nameEl.textContent = 'Compare with ' + friend.fullName;
+            modal.classList.add('show');
+            content.innerHTML = '<p>Loading...</p>';
+
+            // Get current user stats
+            var myTasks = Storage.getTaskStats();
+            var mySessions = Storage.getSessionStats();
+            var myStreak = Storage.getStreak();
+            var myAchievements = Storage.getUserAchievements();
+            var myProductivity = Storage.getProductivity();
+
+            // Get friend stats
+            var friendTasks = { total: 0, completed: 0, pending: 0 };
+            var friendSessions = { totalSessions: 0, totalMinutes: 0 };
+            var friendStreak = { count: 0 };
+            var friendAchievements = [];
+            
+            // Get friend's data from storage
+            var allTasks = Storage.get(Storage.KEYS.TASKS + '_' + friendId, []);
+            var allSessions = Storage.get(Storage.KEYS.SESSIONS_HISTORY + '_' + friendId, []);
+            var friendAchievementsData = Storage.get(Storage.KEYS.ACHIEVEMENTS + '_' + friendId, []);
+            var friendStreakData = Storage.get(Storage.KEYS.STREAK + '_' + friendId, { count: 0, lastDate: null });
+
+            friendTasks.total = allTasks.length;
+            friendTasks.completed = allTasks.filter(function(t) { return t.completed; }).length;
+            friendTasks.pending = friendTasks.total - friendTasks.completed;
+            friendSessions.totalSessions = allSessions.length;
+            friendSessions.totalMinutes = allSessions.reduce(function(sum, s) { return sum + s.duration; }, 0);
+            friendStreak = friendStreakData;
+            friendAchievements = friendAchievementsData;
+
+            var friendProductivity = friendTasks.total > 0 ? Math.round((friendTasks.completed / friendTasks.total) * 100) : 0;
+
+            function compareBadge(myVal, friendVal) {
+                if (myVal > friendVal) return '<span class="compare-badge win">🏆 You win!</span>';
+                if (myVal < friendVal) return '<span class="compare-badge lose">' + friend.fullName + ' wins</span>';
+                return '<span class="compare-badge tie">⚖️ Tie!</span>';
+            }
+
+            content.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px;">
+                    <div class="friend-stat-compare">
+                        <div class="label">📋 Tasks Completed</div>
+                        <div class="value">${myTasks.completed} vs ${friendTasks.completed}</div>
+                        <div style="margin-top: 4px;">${compareBadge(myTasks.completed, friendTasks.completed)}</div>
+                    </div>
+                    <div class="friend-stat-compare">
+                        <div class="label">🔥 Streak</div>
+                        <div class="value">${myStreak.count} vs ${friendStreak.count}</div>
+                        <div style="margin-top: 4px;">${compareBadge(myStreak.count, friendStreak.count)}</div>
+                    </div>
+                    <div class="friend-stat-compare">
+                        <div class="label">⏱️ Focus Sessions</div>
+                        <div class="value">${mySessions.totalSessions} vs ${friendSessions.totalSessions}</div>
+                        <div style="margin-top: 4px;">${compareBadge(mySessions.totalSessions, friendSessions.totalSessions)}</div>
+                    </div>
+                    <div class="friend-stat-compare">
+                        <div class="label">🎯 Productivity</div>
+                        <div class="value">${myProductivity}% vs ${friendProductivity}%</div>
+                        <div style="margin-top: 4px;">${compareBadge(myProductivity, friendProductivity)}</div>
+                    </div>
+                    <div class="friend-stat-compare" style="grid-column: span 2;">
+                        <div class="label">🏆 Achievements</div>
+                        <div class="value">${myAchievements.length} vs ${friendAchievements.length}</div>
+                        <div style="margin-top: 4px;">${compareBadge(myAchievements.length, friendAchievements.length)}</div>
+                    </div>
+                </div>
+                <div style="margin-top: 16px; text-align: center; padding: 12px; background: var(--bg-app); border-radius: 10px;">
+                    <a href="profile.html" style="color: var(--primary-purple); font-weight: 700; text-decoration: none;">View your profile →</a>
+                </div>
+            `;
+        }
+
+        function renderFriends() {
+            var friends = Storage.getFriends();
+            var container = document.getElementById('friendsList');
+            var countEl = document.getElementById('friendCount');
+            
+            countEl.textContent = '(' + friends.length + ')';
+
+            if (friends.length === 0) {
+                container.innerHTML = '<p class="empty-message">No friends yet. Search and add friends above!</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            friends.forEach(function(friend) {
+                // Get friend's stats
+                var friendTasks = Storage.get(Storage.KEYS.TASKS + '_' + friend.id, []);
+                var completedTasks = friendTasks.filter(function(t) { return t.completed; }).length;
+                var friendStreak = Storage.get(Storage.KEYS.STREAK + '_' + friend.id, { count: 0 });
+                var friendSessions = Storage.get(Storage.KEYS.SESSIONS_HISTORY + '_' + friend.id, []);
+                
+                var div = document.createElement('div');
+                div.className = 'friend-item';
+                div.innerHTML = `
+                    <div style="display: flex; align-items: center; flex: 1; gap: 12px;">
+                        <div class="friend-avatar">${friend.fullName.charAt(0).toUpperCase()}</div>
+                        <div class="friend-info">
+                            <div class="friend-name" onclick="viewFriendStats('${friend.id}')">${friend.fullName}</div>
+                            <div class="friend-username">@${friend.username}</div>
+                            <div class="friend-stats-mini">
+                                <span>📋 ${completedTasks} done</span>
+                                <span>🔥 ${friendStreak.count || 0} day streak</span>
+                                <span>⏱️ ${friendSessions.length} sessions</span>
+                            </div>
+                            ${friend.bio ? '<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">' + friend.bio + '</div>' : ''}
+                        </div>
+                    </div>
+                    <div class="friend-actions">
+                        <button class="btn-sm btn-sm-primary" onclick="viewFriendStats('${friend.id}')">
+                            <i class="fa-solid fa-chart-simple"></i> Compare
+                        </button>
+                        <button class="btn-sm btn-sm-danger" onclick="removeFriend('${friend.id}')">
+                            <i class="fa-solid fa-user-minus"></i> Remove
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderRequests() {
+            var requests = Storage.getPendingRequests();
+            var sentRequests = Storage.getSentRequests();
+            var container = document.getElementById('friendRequestsList');
+            var countEl = document.getElementById('requestCount');
+            
+            var allRequests = requests.concat(sentRequests);
+            countEl.textContent = '(' + allRequests.length + ' pending)';
+
+            if (allRequests.length === 0) {
+                container.innerHTML = '<p class="empty-message">No pending friend requests</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            // Received requests (from others)
+            requests.forEach(function(request) {
+                var allUsers = Storage.getUsers();
+                var sender = allUsers.find(function(u) { return u.id === request.senderId; });
+                if (!sender) return;
+
+                // Get sender stats
+                var senderTasks = Storage.get(Storage.KEYS.TASKS + '_' + sender.id, []);
+                var completedTasks = senderTasks.filter(function(t) { return t.completed; }).length;
+                var senderStreak = Storage.get(Storage.KEYS.STREAK + '_' + sender.id, { count: 0 });
+
+                var div = document.createElement('div');
+                div.className = 'friend-item';
+                div.innerHTML = `
+                    <div style="display: flex; align-items: center; flex: 1; gap: 12px;">
+                        <div class="friend-avatar">${sender.fullName.charAt(0).toUpperCase()}</div>
+                        <div class="friend-info">
+                            <div class="friend-name">${sender.fullName}</div>
+                            <div class="friend-username">@${sender.username}</div>
+                            <div class="friend-stats-mini">
+                                <span>📋 ${completedTasks} tasks</span>
+                                <span>🔥 ${senderStreak.count || 0} day streak</span>
+                            </div>
+                            ${sender.bio ? '<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">' + sender.bio + '</div>' : ''}
+                        </div>
+                        <span class="friend-status pending">Received</span>
+                    </div>
+                    <div class="friend-actions">
+                        <button class="btn-sm btn-sm-success" onclick="respondToRequest('${request.id}', 'accept')">
+                            <i class="fa-solid fa-check"></i> Accept
+                        </button>
+                        <button class="btn-sm btn-sm-danger" onclick="respondToRequest('${request.id}', 'reject')">
+                            <i class="fa-solid fa-xmark"></i> Reject
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            // Sent requests (by current user)
+            sentRequests.forEach(function(request) {
+                var allUsers = Storage.getUsers();
+                var receiver = allUsers.find(function(u) { return u.id === request.receiverId; });
+                if (!receiver) return;
+
+                var div = document.createElement('div');
+                div.className = 'friend-item';
+                div.innerHTML = `
+                    <div style="display: flex; align-items: center; flex: 1; gap: 12px;">
+                        <div class="friend-avatar">${receiver.fullName.charAt(0).toUpperCase()}</div>
+                        <div class="friend-info">
+                            <div class="friend-name">${receiver.fullName}</div>
+                            <div class="friend-username">@${receiver.username}</div>
+                            ${receiver.bio ? '<div style="font-size: 0.75rem; color: var(--text-muted);">' + receiver.bio + '</div>' : ''}
+                        </div>
+                        <span class="friend-status sent">Sent</span>
+                    </div>
+                    <div class="friend-actions">
+                        <button class="btn-sm btn-sm-outline" onclick="cancelRequest('${request.id}')">
+                            <i class="fa-solid fa-xmark"></i> Cancel
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Global logout
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                Storage.logoutUser();
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/app.js"></script>
+</body>
+</html>

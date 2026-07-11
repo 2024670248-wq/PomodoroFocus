@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PomodoroFocus - Tasks</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="../assets/logo/logo.png" alt="PomodoroFocus Logo" class="app-logo" onerror="this.src='https://via.placeholder.com/220x85/635bff/white?text=PomodoroFocus'">
+                <small class="logo-subtext">Smart Procrastination Management System</small>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="../index.html" class="nav-item">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="pomodoro.html" class="nav-item">
+                    <i class="fa-solid fa-clock"></i> Pomodoro
+                </a>
+                <a href="tasks.html" class="nav-item active">
+                    <i class="fa-solid fa-list-check"></i> My Tasks
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fa-solid fa-square-poll-vertical"></i> Reports
+                </a>
+                <a href="reminders.html" class="nav-item">
+                    <i class="fa-solid fa-bell"></i> Reminders
+                </a>
+                <a href="friends.html" class="nav-item">
+                    <i class="fa-solid fa-users"></i> Friends
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </a>
+                <a href="feedback.html" class="nav-item">
+                    <i class="fa-solid fa-comment"></i> Feedback
+                </a>
+                <a href="#" class="nav-item" onclick="handleLogout()">
+                    <i class="fa-solid fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+
+            <div class="user-profile" onclick="window.location.href='profile.html'">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info">
+                    <span class="user-name" id="userName">Aisya</span>
+                    <span class="user-role">Student</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="greeting-banner">
+                <h1>My Tasks 📋</h1>
+                <p>Manage your tasks and stay organized</p>
+                <div class="datetime-display">
+                    <span id="currentDate"></span>
+                    <span id="currentTime"></span>
+                </div>
+            </header>
+
+            <div class="task-actions">
+                <button id="addTaskBtn" class="primary-btn">
+                    <i class="fa-solid fa-plus"></i> Add New Task
+                </button>
+            </div>
+
+            <div class="task-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+                <button class="filter-btn" data-filter="high">High Priority</button>
+            </div>
+
+            <section class="tasks-panel">
+                <h2>All Tasks</h2>
+                <div class="task-list" id="taskList">
+                    <p class="empty-message">No tasks yet. Create your first task!</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modalTitle">Add New Task</h2>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                
+                <div class="form-group">
+                    <label for="taskTitle">Task Title *</label>
+                    <input type="text" id="taskTitle" required placeholder="Enter task title">
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDescription">Description</label>
+                    <textarea id="taskDescription" rows="2" placeholder="Describe your task..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="taskCategory">Category</label>
+                        <select id="taskCategory">
+                            <option value="Study">Study</option>
+                            <option value="Work">Work</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Health">Health</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group half">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority">
+                            <option value="high">High</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="taskDueDate">Due Date</label>
+                        <input type="date" id="taskDueDate">
+                    </div>
+                    <div class="form-group half">
+                        <label for="taskEstTime">Est. Time (minutes)</label>
+                        <input type="number" id="taskEstTime" placeholder="30" min="1">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="taskReminder">Reminder</label>
+                        <input type="datetime-local" id="taskReminder">
+                    </div>
+                    <div class="form-group half">
+                        <label for="taskRepeat">Repeat</label>
+                        <select id="taskRepeat">
+                            <option value="none">None</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskNotes">Notes</label>
+                    <textarea id="taskNotes" rows="3" placeholder="Additional notes..."></textarea>
+                </div>
+
+                <button type="submit" class="primary-btn">Save Task</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/storage.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/tasks.js"></script>
+</body>
+</html>

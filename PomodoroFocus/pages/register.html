@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PomodoroFocus - Register</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-app);
+            padding: 20px;
+        }
+        .auth-card {
+            background: var(--bg-white);
+            padding: 40px 35px;
+            border-radius: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 400px;
+        }
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .auth-logo img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+        }
+        .auth-logo h1 {
+            font-size: 28px;
+            margin-top: 10px;
+            color: var(--text-dark);
+        }
+        .auth-logo h1 span {
+            color: var(--primary-purple);
+        }
+        .auth-logo p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+        .auth-form .input-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .auth-form .input-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .auth-form .input-box input {
+            width: 100%;
+            padding: 14px 14px 14px 45px;
+            background: var(--primary-light);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease;
+            color: var(--text-dark);
+        }
+        .auth-form .input-box input:focus {
+            border-color: var(--primary-purple);
+        }
+        .auth-form .input-box input::placeholder {
+            color: var(--text-muted);
+        }
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 20px;
+            background: var(--primary-purple);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 5px;
+        }
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(99, 91, 255, 0.3);
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .auth-footer a {
+            color: var(--primary-purple);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-error {
+            background: #ffe3e3;
+            color: #ff4a4a;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .auth-error.show {
+            display: block;
+        }
+        .auth-success {
+            background: #dcfae6;
+            color: #25c960;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .auth-success.show {
+            display: block;
+        }
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: -8px;
+            margin-bottom: 15px;
+            background: #eef0f8;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        .password-strength .strength-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        .password-strength .strength-bar.weak { background: #ff4a4a; width: 25%; }
+        .password-strength .strength-bar.medium { background: #ffaa2c; width: 50%; }
+        .password-strength .strength-bar.strong { background: #25c960; width: 75%; }
+        .password-strength .strength-bar.very-strong { background: var(--primary-purple); width: 100%; }
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 30px 20px;
+            }
+            .auth-logo h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <img src="../assets/logo/logo.png" alt="PomodoroFocus Logo" onerror="this.src='https://via.placeholder.com/70x70/635bff/white?text=PF'">
+                <h1>Pomodoro<span>Focus</span></h1>
+                <p>Create your account</p>
+            </div>
+
+            <div id="registerError" class="auth-error"></div>
+            <div id="registerSuccess" class="auth-success"></div>
+
+            <form id="registerForm" class="auth-form" onsubmit="return false;">
+                <div class="input-box">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="regFullName" placeholder="Full Name" required>
+                </div>
+
+                <div class="input-box">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="regEmail" placeholder="Email" required>
+                </div>
+
+                <div class="input-box">
+                    <i class="fa-solid fa-user-tag"></i>
+                    <input type="text" id="regUsername" placeholder="Username" required>
+                </div>
+
+                <div class="input-box">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="regPassword" placeholder="Password" required oninput="checkPasswordStrength(this.value)">
+                    <span class="password-toggle" onclick="togglePassword('regPassword', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </span>
+                </div>
+
+                <div class="password-strength">
+                    <div class="strength-bar" id="strengthBar"></div>
+                </div>
+
+                <div class="input-box">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required>
+                    <span class="password-toggle" onclick="togglePassword('regConfirmPassword', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </span>
+                </div>
+
+                <button type="submit" class="auth-btn" onclick="handleRegister()">
+                    <i class="fa-solid fa-user-plus"></i> Register
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="login.html">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(inputId, element) {
+            var input = document.getElementById(inputId);
+            var icon = element.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            var bar = document.getElementById('strengthBar');
+            var strength = 0;
+            
+            if (password.length === 0) {
+                bar.className = 'strength-bar';
+                bar.style.width = '0%';
+                return;
+            }
+
+            if (password.length >= 8) strength++;
+            if (password.length >= 12) strength++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            if (/\d/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+
+            var levels = ['', 'weak', 'medium', 'strong', 'very-strong'];
+            var level = Math.min(Math.floor(strength / 2), 4);
+            bar.className = 'strength-bar ' + levels[level];
+        }
+
+        function handleRegister() {
+            var fullName = document.getElementById('regFullName').value.trim();
+            var email = document.getElementById('regEmail').value.trim();
+            var username = document.getElementById('regUsername').value.trim();
+            var password = document.getElementById('regPassword').value.trim();
+            var confirm = document.getElementById('regConfirmPassword').value.trim();
+            var errorEl = document.getElementById('registerError');
+            var successEl = document.getElementById('registerSuccess');
+
+            errorEl.classList.remove('show');
+            successEl.classList.remove('show');
+
+            // Validation
+            if (!fullName || !email || !username || !password || !confirm) {
+                errorEl.textContent = 'Please fill in all fields.';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            if (fullName.split(' ').length < 2) {
+                errorEl.textContent = 'Please enter your full name.';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            if (!email.includes('@') || !email.includes('.')) {
+                errorEl.textContent = 'Please enter a valid email address.';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            if (username.length < 3 || !/^[a-zA-Z0-9_]+$/.test(username)) {
+                errorEl.textContent = 'Username must be at least 3 characters and contain only letters, numbers, and underscores.';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            if (password.length < 6) {
+                errorEl.textContent = 'Password must be at least 6 characters.';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            if (password !== confirm) {
+                errorEl.textContent = 'Passwords do not match.';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            // Register
+            var result = Storage.registerUser({
+                fullName: fullName,
+                email: email,
+                username: username,
+                password: password
+            });
+
+            if (result.success) {
+                successEl.textContent = 'Registration successful! Redirecting to login...';
+                successEl.classList.add('show');
+                document.getElementById('registerForm').reset();
+                document.getElementById('strengthBar').className = 'strength-bar';
+                document.getElementById('strengthBar').style.width = '0%';
+                setTimeout(function() {
+                    window.location.href = 'login.html';
+                }, 2000);
+            } else {
+                errorEl.textContent = result.error || 'Registration failed';
+                errorEl.classList.add('show');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (Storage.isLoggedIn()) {
+                window.location.href = '../index.html';
+            }
+            
+            document.getElementById('registerForm').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleRegister();
+                }
+            });
+        });
+    </script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/app.js"></script>
+</body>
+</html>

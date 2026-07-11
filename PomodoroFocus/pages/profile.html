@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PomodoroFocus - Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .profile-header-section {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            padding: 20px 0;
+            flex-wrap: wrap;
+        }
+        .profile-avatar-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary-purple);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            object-fit: cover;
+            border: 4px solid var(--bg-white);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .profile-avatar-large img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .avatar-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary-purple);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            border: 3px solid var(--bg-white);
+            transition: all 0.2s ease;
+        }
+        .avatar-upload-btn:hover {
+            transform: scale(1.1);
+        }
+        .profile-info-section {
+            flex: 1;
+        }
+        .profile-info-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 2px;
+        }
+        .profile-info-section .username {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        .profile-info-section .bio {
+            margin-top: 8px;
+            color: var(--text-muted);
+            max-width: 400px;
+        }
+        .profile-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .profile-stat {
+            background: var(--bg-app);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .profile-stat .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-purple);
+        }
+        .profile-stat .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .achievement-card {
+            background: var(--bg-app);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .achievement-card.unlocked {
+            border-color: var(--primary-purple);
+            background: var(--primary-light);
+        }
+        .achievement-card .achievement-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .achievement-card .achievement-name {
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .achievement-card .achievement-desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .achievement-card.locked {
+            opacity: 0.5;
+        }
+        .achievement-card.locked .achievement-icon {
+            filter: grayscale(1);
+        }
+        .profile-form {
+            max-width: 500px;
+        }
+        .profile-form .form-group {
+            margin-bottom: 16px;
+        }
+        .profile-form .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+            color: var(--text-dark);
+        }
+        .profile-form .form-group input,
+        .profile-form .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s ease;
+            background: white;
+        }
+        .profile-form .form-group input:focus,
+        .profile-form .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-purple);
+        }
+        .profile-form .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .profile-divider {
+            margin: 20px 0;
+            border: none;
+            border-top: 2px solid var(--border-color);
+        }
+        .edit-profile-btn {
+            margin-top: 8px;
+        }
+        #editProfileSection {
+            display: none;
+        }
+        #editProfileSection.show {
+            display: block;
+        }
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-purple);
+            border: 2px solid var(--primary-purple);
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-outline:hover {
+            background: var(--primary-purple);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="../assets/logo/logo.png" alt="PomodoroFocus Logo" class="app-logo" onerror="this.src='https://via.placeholder.com/220x85/635bff/white?text=PomodoroFocus'">
+                <small class="logo-subtext">Smart Procrastination Management System</small>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="../index.html" class="nav-item">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="pomodoro.html" class="nav-item">
+                    <i class="fa-solid fa-clock"></i> Pomodoro
+                </a>
+                <a href="tasks.html" class="nav-item">
+                    <i class="fa-solid fa-list-check"></i> My Tasks
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <i class="fa-solid fa-square-poll-vertical"></i> Reports
+                </a>
+                <a href="reminders.html" class="nav-item">
+                    <i class="fa-solid fa-bell"></i> Reminders
+                </a>
+                <a href="friends.html" class="nav-item">
+                    <i class="fa-solid fa-users"></i> Friends
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </a>
+                <a href="feedback.html" class="nav-item">
+                    <i class="fa-solid fa-comment"></i> Feedback
+                </a>
+                <a href="#" class="nav-item" onclick="handleLogout()">
+                    <i class="fa-solid fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+
+            <div class="user-profile" onclick="window.location.href='profile.html'">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info">
+                    <span class="user-name" id="userName">Aisya</span>
+                    <span class="user-role">Student</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="greeting-banner">
+                <h1>My Profile 👤</h1>
+                <p>Manage your personal information and achievements</p>
+                <div class="datetime-display">
+                    <span id="currentDate"></span>
+                    <span id="currentTime"></span>
+                </div>
+            </header>
+
+            <!-- Profile Display -->
+            <section class="tasks-panel">
+                <div id="profileDisplay">
+                    <div class="profile-header-section">
+                        <div class="profile-avatar-wrapper">
+                            <div class="profile-avatar-large" id="profileAvatar">A</div>
+                            <button class="avatar-upload-btn" onclick="document.getElementById('avatarFileInput').click()" title="Change Profile Picture">
+                                <i class="fa-solid fa-camera"></i>
+                            </button>
+                            <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+                        </div>
+                        <div class="profile-info-section">
+                            <h2 id="profileFullName">Aisya</h2>
+                            <span class="username" id="profileUsername">@aisya</span>
+                            <p class="bio" id="profileBio">Hello! I'm using PomodoroFocus! 🍅</p>
+                            <span style="font-size: 0.85rem; color: var(--text-muted);" id="profileRole">Student</span>
+                            <div class="profile-actions">
+                                <button class="primary-btn" onclick="toggleEditProfile()">
+                                    <i class="fa-solid fa-pen"></i> Edit Profile
+                                </button>
+                                <button class="btn-outline" onclick="window.location.href='friends.html'">
+                                    <i class="fa-solid fa-users"></i> My Friends
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-stats-grid">
+                        <div class="profile-stat">
+                            <div class="stat-value" id="statTasks">0</div>
+                            <div class="stat-label">Tasks Completed</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="stat-value" id="statStreak">0</div>
+                            <div class="stat-label">Day Streak</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="stat-value" id="statSessions">0</div>
+                            <div class="stat-label">Sessions</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="stat-value" id="statTime">0h</div>
+                            <div class="stat-label">Total Focus Time</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="stat-value" id="statProductivity">0%</div>
+                            <div class="stat-label">Productivity</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Profile Section -->
+                <div id="editProfileSection">
+                    <hr class="profile-divider">
+                    <h3>Edit Profile</h3>
+                    <form id="profileForm" class="profile-form" onsubmit="return false;">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="editFullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="editUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="editEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Bio</label>
+                            <textarea id="editBio" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Role</label>
+                            <input type="text" id="editRole" placeholder="e.g. Student, Developer, Designer">
+                        </div>
+                        
+                        <hr class="profile-divider">
+                        
+                        <h3>Change Password</h3>
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" id="editCurrentPassword" placeholder="Enter current password to change">
+                        </div>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="editNewPassword" placeholder="New password (min 6 characters)">
+                        </div>
+                        
+                        <div style="display: flex; gap: 12px;">
+                            <button type="submit" class="primary-btn" onclick="saveProfile()">
+                                <i class="fa-solid fa-save"></i> Save Changes
+                            </button>
+                            <button type="button" class="btn-outline" onclick="toggleEditProfile()">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Achievements -->
+            <section class="tasks-panel">
+                <h2>Achievements 🏆</h2>
+                <div class="achievements-grid" id="achievementsGrid">
+                    <!-- Will be rendered by JavaScript -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProfile();
+            loadAchievements();
+            loadStats();
+        });
+
+        function loadProfile() {
+            var user = Storage.getCurrentUser();
+            if (!user) return;
+
+            document.getElementById('profileFullName').textContent = user.fullName || 'User';
+            document.getElementById('profileUsername').textContent = '@' + (user.username || 'user');
+            document.getElementById('profileBio').textContent = user.bio || 'Hello! I\'m using PomodoroFocus! 🍅';
+            document.getElementById('profileRole').textContent = user.role || 'Student';
+            
+            // Avatar
+            var avatarEl = document.getElementById('profileAvatar');
+            if (user.profilePicture) {
+                avatarEl.innerHTML = '<img src="' + user.profilePicture + '" alt="Profile">';
+            } else {
+                avatarEl.textContent = (user.fullName || 'U').charAt(0).toUpperCase();
+                avatarEl.style.background = 'var(--primary-purple)';
+            }
+
+            document.getElementById('editFullName').value = user.fullName || '';
+            document.getElementById('editUsername').value = user.username || '';
+            document.getElementById('editEmail').value = user.email || '';
+            document.getElementById('editBio').value = user.bio || '';
+            document.getElementById('editRole').value = user.role || '';
+        }
+
+        function loadStats() {
+            var stats = Storage.getTaskStats();
+            var sessions = Storage.getSessionStats();
+            var streak = Storage.getStreak();
+            var totalTime = Storage.getTotalTime();
+            var productivity = Storage.getProductivity();
+
+            document.getElementById('statTasks').textContent = stats.completed;
+            document.getElementById('statStreak').textContent = streak.count;
+            document.getElementById('statSessions').textContent = sessions.totalSessions;
+            document.getElementById('statTime').textContent = Math.round(totalTime / 60) + 'h';
+            document.getElementById('statProductivity').textContent = productivity + '%';
+        }
+
+        function loadAchievements() {
+            var allAchievements = {
+                'first_task': { name: 'First Task', desc: 'Created your first task', icon: '📝' },
+                'task_master_10': { name: 'Task Master', desc: 'Completed 10 tasks', icon: '👑' },
+                'task_master_50': { name: 'Productivity Master', desc: 'Completed 50 tasks', icon: '🏆' },
+                'task_master_100': { name: 'Ultimate Achiever', desc: 'Completed 100 tasks', icon: '💎' },
+                'streak_3': { name: '3-Day Streak', desc: '3 days in a row', icon: '🔥' },
+                'streak_7': { name: '7-Day Streak', desc: '7 days in a row', icon: '🌟' },
+                'streak_30': { name: '30-Day Streak', desc: '30 days in a row', icon: '⭐' },
+                'first_session': { name: 'First Focus', desc: 'First Pomodoro session', icon: '🍅' },
+                'session_master_50': { name: 'Focus Master', desc: '50 focus sessions', icon: '🎯' },
+                'session_master_100': { name: 'Focus Legend', desc: '100 focus sessions', icon: '🏅' },
+                'perfect_week': { name: 'Perfect Week', desc: '7 days streak', icon: '📅' },
+                'early_bird': { name: 'Early Bird', desc: 'Completed a task before 8 AM', icon: '🌅' },
+				'productive_day': { name: 'Productive Day', desc: 'Completed 5+ tasks in a day', icon: '⚡' },
+				'balanced_worker': { name: 'Balanced Worker', desc: 'Tasks in 3+ categories', icon: '🎭' }
+            };
+
+            var userAchievements = Storage.getUserAchievements();
+            var unlockedKeys = userAchievements.map(function(a) { return a.key; });
+
+            var container = document.getElementById('achievementsGrid');
+            container.innerHTML = '';
+
+            for (var key in allAchievements) {
+                var ach = allAchievements[key];
+                var unlocked = unlockedKeys.indexOf(key) !== -1;
+                var div = document.createElement('div');
+                div.className = 'achievement-card ' + (unlocked ? 'unlocked' : 'locked');
+                div.innerHTML = `
+                    <span class="achievement-icon">${ach.icon}</span>
+                    <div class="achievement-name">${ach.name}</div>
+                    <div class="achievement-desc">${ach.desc}</div>
+                    <span style="font-size: 0.7rem; color: ${unlocked ? 'var(--primary-purple)' : 'var(--text-muted)'};">
+                        ${unlocked ? '✅ Unlocked' : '🔒 Locked'}
+                    </span>
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        function toggleEditProfile() {
+            var section = document.getElementById('editProfileSection');
+            section.classList.toggle('show');
+            if (section.classList.contains('show')) {
+                document.getElementById('editFullName').focus();
+            }
+        }
+
+        function saveProfile() {
+            var fullName = document.getElementById('editFullName').value.trim();
+            var username = document.getElementById('editUsername').value.trim();
+            var email = document.getElementById('editEmail').value.trim();
+            var bio = document.getElementById('editBio').value.trim();
+            var role = document.getElementById('editRole').value.trim();
+            var currentPass = document.getElementById('editCurrentPassword').value;
+            var newPass = document.getElementById('editNewPassword').value;
+
+            // Validate
+            if (!fullName || fullName.length < 2) {
+                alert('Full name is required');
+                return;
+            }
+            if (!username || username.length < 3) {
+                alert('Username must be at least 3 characters');
+                return;
+            }
+            if (!email || !email.includes('@')) {
+                alert('Valid email is required');
+                return;
+            }
+
+            // Update profile
+            var result = Storage.updateUserProfile({
+                fullName: fullName,
+                username: username,
+                email: email,
+                bio: bio,
+                role: role
+            });
+
+            if (!result.success) {
+                alert(result.error || 'Failed to update profile');
+                return;
+            }
+
+            // Change password if requested
+            if (currentPass || newPass) {
+                if (!currentPass) {
+                    alert('Current password is required to change password');
+                    return;
+                }
+                if (newPass.length < 6) {
+                    alert('New password must be at least 6 characters');
+                    return;
+                }
+                
+                var passResult = Storage.changePassword(currentPass, newPass);
+                if (!passResult.success) {
+                    alert(passResult.error || 'Failed to change password');
+                    return;
+                }
+            }
+
+            alert('Profile updated successfully!');
+            toggleEditProfile();
+            loadProfile();
+            loadStats();
+            App.updateUserProfile();
+            App.applyTheme();
+        }
+
+        function uploadAvatar(input) {
+            var file = input.files[0];
+            if (!file) return;
+            
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var result = Storage.updateUserProfile({
+                    profilePicture: e.target.result
+                });
+                if (result.success) {
+                    loadProfile();
+                    App.updateUserProfile();
+                    App.applyTheme();
+                    alert('Profile picture updated!');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Global logout
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                Storage.logoutUser();
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/app.js"></script>
+</body>
+</html>

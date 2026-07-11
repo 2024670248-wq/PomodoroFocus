@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PomodoroFocus - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-app);
+            padding: 20px;
+        }
+        .auth-card {
+            background: var(--bg-white);
+            padding: 40px 35px;
+            border-radius: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 400px;
+        }
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .auth-logo img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+        }
+        .auth-logo h1 {
+            font-size: 28px;
+            margin-top: 10px;
+            color: var(--text-dark);
+        }
+        .auth-logo h1 span {
+            color: var(--primary-purple);
+        }
+        .auth-logo p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+        .auth-form .input-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .auth-form .input-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .auth-form .input-box input {
+            width: 100%;
+            padding: 14px 14px 14px 45px;
+            background: var(--primary-light);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease;
+            color: var(--text-dark);
+        }
+        .auth-form .input-box input:focus {
+            border-color: var(--primary-purple);
+        }
+        .auth-form .input-box input::placeholder {
+            color: var(--text-muted);
+        }
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .auth-options {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 20px;
+            color: var(--text-muted);
+        }
+        .auth-options label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .auth-options label input[type="checkbox"] {
+            accent-color: var(--primary-purple);
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 20px;
+            background: var(--primary-purple);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(99, 91, 255, 0.3);
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .auth-footer a {
+            color: var(--primary-purple);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-error {
+            background: #ffe3e3;
+            color: #ff4a4a;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .auth-error.show {
+            display: block;
+        }
+        .auth-success {
+            background: #dcfae6;
+            color: #25c960;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .auth-success.show {
+            display: block;
+        }
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 30px 20px;
+            }
+            .auth-logo h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <img src="../assets/logo/logo.png" alt="PomodoroFocus Logo" onerror="this.src='https://via.placeholder.com/70x70/635bff/white?text=PF'">
+                <h1>Pomodoro<span>Focus</span></h1>
+                <p>Welcome Back!<br>Login to continue</p>
+            </div>
+
+            <div id="loginError" class="auth-error"></div>
+            <div id="loginSuccess" class="auth-success"></div>
+
+            <form id="loginForm" class="auth-form" onsubmit="return false;">
+                <div class="input-box">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="text" id="loginEmail" placeholder="Email or Username" required>
+                </div>
+
+                <div class="input-box">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <span class="password-toggle" onclick="togglePassword('loginPassword', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </span>
+                </div>
+
+                <div class="auth-options">
+                    <label>
+                        <input type="checkbox" id="rememberMe"> Remember me
+                    </label>
+                </div>
+
+                <button type="submit" class="auth-btn" onclick="handleLogin()">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Don't have an account? <a href="register.html">Register</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(inputId, element) {
+            var input = document.getElementById(inputId);
+            var icon = element.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        function handleLogin() {
+            var email = document.getElementById('loginEmail').value.trim();
+            var password = document.getElementById('loginPassword').value.trim();
+            var errorEl = document.getElementById('loginError');
+            var successEl = document.getElementById('loginSuccess');
+
+            errorEl.classList.remove('show');
+            successEl.classList.remove('show');
+
+            if (!email || !password) {
+                errorEl.textContent = 'Please enter both email/username and password.';
+                errorEl.classList.add('show');
+                return;
+            }
+
+            var result = Storage.loginUser(email, password);
+            
+            if (result.success) {
+                successEl.textContent = 'Login successful! Redirecting...';
+                successEl.classList.add('show');
+                setTimeout(function() {
+                    window.location.href = '../index.html';
+                }, 800);
+            } else {
+                errorEl.textContent = result.error || 'Login failed';
+                errorEl.classList.add('show');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // If already logged in, redirect to home
+            if (Storage.isLoggedIn()) {
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            document.getElementById('loginForm').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleLogin();
+                }
+            });
+        });
+    </script>
+    <script src="../js/storage.js"></script>
+    <script src="../js/app.js"></script>
+</body>
+</html>
